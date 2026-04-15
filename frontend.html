@@ -5,7 +5,7 @@
 </head>
 <body>
 
-<h2> SecurePredict Dashboard</h2>
+<h2>SecurePredict Dashboard</h2>
 
 <input id="vibration" placeholder="vibration"><br>
 <input id="temperature" placeholder="temperature"><br>
@@ -21,58 +21,48 @@
 <button onclick="predict()">Predict</button>
 <button onclick="simulate()">Auto Simulate</button>
 
-<h3 id="result">Result will appear here</h3>
-<h4 id="attack"></h4>
+<h3 id="prediction">Prediction: </h3>
+<h3 id="cyber">Cyber Analysis: </h3>
 
 <script>
 
-function getData() {
-    return {
-        vibration: document.getElementById("vibration").value,
-        temperature: document.getElementById("temperature").value,
-        pressure: document.getElementById("pressure").value,
-        voltage: document.getElementById("voltage").value,
-        current: document.getElementById("current").value,
-        rpm: document.getElementById("rpm").value,
-        network_delay: document.getElementById("network_delay").value,
-        device_id: document.getElementById("device_id").value,
-        sound: document.getElementById("sound").value,
-        humidity: document.getElementById("humidity").value
-    }
-}
-
-function predict() {
-    fetch("/predict", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(getData())
+function predict(){
+    fetch('/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            vibration: document.getElementById('vibration').value,
+            temperature: document.getElementById('temperature').value,
+            sound: document.getElementById('sound').value,
+            rpm: document.getElementById('rpm').value,
+            network_delay: document.getElementById('network_delay').value
+        })
     })
     .then(res => res.json())
     .then(data => {
-        if(data.error){
-            document.getElementById("result").innerText = data.error;
-            document.getElementById("attack").innerText = "";
-        } else {
-            document.getElementById("result").innerText =
-                "Prediction: " + data.prediction;
-
-            document.getElementById("attack").innerText =
-                "Cyber Analysis: " + data.attack;
-        }
-    })
+        document.getElementById('prediction').innerText = "Prediction: " + data.prediction;
+        document.getElementById('cyber').innerText = "Cyber Analysis: " + data.cyber;
+    });
 }
 
-function simulate() {
-    fetch("/simulate")
+function simulate(){
+    fetch('/simulate')
     .then(res => res.json())
     .then(data => {
+        document.getElementById('vibration').value = data.vibration;
+        document.getElementById('temperature').value = data.temperature;
+        document.getElementById('pressure').value = data.pressure;
+        document.getElementById('voltage').value = data.voltage;
+        document.getElementById('current').value = data.current;
+        document.getElementById('rpm').value = data.rpm;
+        document.getElementById('network_delay').value = data.network_delay;
+        document.getElementById('device_id').value = data.device_id;
+        document.getElementById('sound').value = data.sound;
+        document.getElementById('humidity').value = data.humidity;
 
-        for (let key in data) {
-            document.getElementById(key).value = data[key];
-        }
-
-        predict();
-    })
+        document.getElementById('prediction').innerText = "Prediction: " + data.prediction;
+        document.getElementById('cyber').innerText = "Cyber Analysis: " + data.cyber;
+    });
 }
 
 </script>
