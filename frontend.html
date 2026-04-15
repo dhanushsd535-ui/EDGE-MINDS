@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecurePredict Dashboard</title>
+</head>
+<body>
+
+<h2> SecurePredict Dashboard</h2>
+
+<input id="vibration" placeholder="vibration"><br>
+<input id="temperature" placeholder="temperature"><br>
+<input id="pressure" placeholder="pressure"><br>
+<input id="voltage" placeholder="voltage"><br>
+<input id="current" placeholder="current"><br>
+<input id="rpm" placeholder="rpm"><br>
+<input id="network_delay" placeholder="network_delay"><br>
+<input id="device_id" placeholder="device_id"><br>
+<input id="sound" placeholder="sound"><br>
+<input id="humidity" placeholder="humidity"><br><br>
+
+<button onclick="predict()">Predict</button>
+<button onclick="simulate()">Auto Simulate</button>
+
+<h3 id="result">Result will appear here</h3>
+<h4 id="attack"></h4>
+
+<script>
+
+function getData() {
+    return {
+        vibration: document.getElementById("vibration").value,
+        temperature: document.getElementById("temperature").value,
+        pressure: document.getElementById("pressure").value,
+        voltage: document.getElementById("voltage").value,
+        current: document.getElementById("current").value,
+        rpm: document.getElementById("rpm").value,
+        network_delay: document.getElementById("network_delay").value,
+        device_id: document.getElementById("device_id").value,
+        sound: document.getElementById("sound").value,
+        humidity: document.getElementById("humidity").value
+    }
+}
+
+function predict() {
+    fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(getData())
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.error){
+            document.getElementById("result").innerText = data.error;
+            document.getElementById("attack").innerText = "";
+        } else {
+            document.getElementById("result").innerText =
+                "Prediction: " + data.prediction;
+
+            document.getElementById("attack").innerText =
+                "Cyber Analysis: " + data.attack;
+        }
+    })
+}
+
+function simulate() {
+    fetch("/simulate")
+    .then(res => res.json())
+    .then(data => {
+
+        for (let key in data) {
+            document.getElementById(key).value = data[key];
+        }
+
+        predict();
+    })
+}
+
+</script>
+
+</body>
+</html>
